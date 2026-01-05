@@ -15,8 +15,10 @@ import {
   User,
   CreditCard,
   HelpCircle,
-  Moon,
-  Sun
+  AlertTriangle,
+  CheckCircle2,
+  Info,
+  AlertCircle
 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -30,7 +32,57 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import { toast } from 'sonner';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Badge } from '@/components/ui/badge';
+
+const notifications = [
+  {
+    id: 1,
+    type: 'claim',
+    title: 'High-value claim submitted',
+    description: 'Claim CLM-2024-001 ($125,000) requires review',
+    time: '2 min ago',
+    read: false,
+  },
+  {
+    id: 2,
+    type: 'alert',
+    title: 'Fraud detection alert',
+    description: 'Suspicious pattern detected in claim CLM-2024-089',
+    time: '15 min ago',
+    read: false,
+  },
+  {
+    id: 3,
+    type: 'system',
+    title: 'API rate limit warning',
+    description: 'Claims API approaching 80% of rate limit',
+    time: '1 hour ago',
+    read: false,
+  },
+  {
+    id: 4,
+    type: 'policy',
+    title: 'Policy renewal due',
+    description: 'POL-2024-156 expires in 7 days',
+    time: '2 hours ago',
+    read: true,
+  },
+  {
+    id: 5,
+    type: 'claim',
+    title: 'Claim approved',
+    description: 'CLM-2024-078 has been approved and processed',
+    time: '3 hours ago',
+    read: true,
+  },
+];
 
 const navItems = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -133,12 +185,84 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
 
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" className="relative">
-              <Bell className="h-5 w-5 text-muted-foreground" />
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground">
-                3
-              </span>
-            </Button>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="sm" className="relative">
+                  <Bell className="h-5 w-5 text-muted-foreground" />
+                  <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground">
+                    {notifications.filter(n => !n.read).length}
+                  </span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80 p-0 bg-popover border border-border" align="end" sideOffset={8}>
+                <div className="flex items-center justify-between p-4 border-b border-border">
+                  <h4 className="font-semibold text-foreground">Notifications</h4>
+                  <Badge variant="secondary" className="text-xs">
+                    {notifications.filter(n => !n.read).length} new
+                  </Badge>
+                </div>
+                <ScrollArea className="h-[320px]">
+                  <div className="divide-y divide-border">
+                    {notifications.map((notification) => {
+                      const IconComponent = 
+                        notification.type === 'alert' ? AlertTriangle :
+                        notification.type === 'claim' ? FileText :
+                        notification.type === 'system' ? AlertCircle :
+                        Shield;
+                      
+                      const iconColor = 
+                        notification.type === 'alert' ? 'text-destructive' :
+                        notification.type === 'claim' ? 'text-primary' :
+                        notification.type === 'system' ? 'text-warning' :
+                        'text-muted-foreground';
+
+                      return (
+                        <button
+                          key={notification.id}
+                          onClick={() => toast.info(`Opening: ${notification.title}`)}
+                          className={cn(
+                            "w-full flex items-start gap-3 p-4 text-left hover:bg-muted/50 transition-colors",
+                            !notification.read && "bg-primary/5"
+                          )}
+                        >
+                          <div className={cn("mt-0.5 shrink-0", iconColor)}>
+                            <IconComponent className="h-4 w-4" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className={cn(
+                                "text-sm truncate",
+                                !notification.read ? "font-semibold text-foreground" : "font-medium text-muted-foreground"
+                              )}>
+                                {notification.title}
+                              </p>
+                              {!notification.read && (
+                                <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
+                              )}
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
+                              {notification.description}
+                            </p>
+                            <p className="text-xs text-muted-foreground/70 mt-1">
+                              {notification.time}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </ScrollArea>
+                <div className="p-3 border-t border-border">
+                  <Button 
+                    variant="ghost" 
+                    className="w-full text-sm"
+                    onClick={() => toast.info('View all notifications coming soon')}
+                  >
+                    View all notifications
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
