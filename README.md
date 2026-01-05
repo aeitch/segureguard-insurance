@@ -110,9 +110,6 @@ The application uses a custom design system with:
 - Responsive layouts for all screen sizes
 - Accessible UI components
 
-## 📄 License
-
-This project is part of a portfolio demonstration. All rights reserved.
 
 ## 👤 Author
 
